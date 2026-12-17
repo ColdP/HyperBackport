@@ -19,7 +19,7 @@ class VersionCheck {
         var defaults = new BackportSettings();
         var params = defaults.getGlass().getAdjustments();
         var glass = new SoftGlassSettings(true, 147, 100, 100, 100, params);
-        var both = new BackportSettings(true, false, true, true, SidebarGlassSource.HYPERLIGHT, glass);
+        var both = new BackportSettings(true, false, true, true, SidebarGlassSource.HYPERLIGHT, glass, false);
         var issues = new ArrayList<VersionIssue>();
         for (var target : RequiredVersion.values()) {
             var required = target.getVersion();

@@ -222,6 +222,11 @@ private fun Home(app: HookApplication, openSettings: () -> Unit, openPresets: ()
                         onCheckedChange = { app.update(app.settings.copy(stacked = it)) },
                     )
                     SwitchPreference(
+                        title = tr("hide_mobile_activity", "隐藏移动网络信号提示箭头"),
+                        checked = settings.hideMobileActivity,
+                        onCheckedChange = { app.update(app.settings.copy(hideMobileActivity = it)) },
+                    )
+                    SwitchPreference(
                         title = tr("屏幕录制上岛", "屏幕录制上岛"),
                         summary = tr("recorder_summary", "在超级岛显示录屏状态，支持在录制画面中隐藏超级岛。"),
                         checked = settings.recorder,

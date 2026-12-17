@@ -25,6 +25,7 @@
     "需在模块作用域中勾选「音质音效」": "Select Sound effects (com.miui.misound) in the module scope",
     "stacked": "Stacked signal bars",
     "stacked_summary": "Use the system style. Change the dual-SIM layout under Customize icon display in Settings.",
+    "hide_mobile_activity": "Hide mobile data activity arrows",
     "屏幕录制上岛": "Screen recording on HyperIsland",
     "recorder_summary": "Show recording status on the island and allow hiding the island in recordings.",
     "工具箱侧边栏启用柔光玻璃材质": "Enable soft glass on toolbox sidebar",

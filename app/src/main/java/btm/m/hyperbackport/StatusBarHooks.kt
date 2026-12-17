@@ -70,14 +70,45 @@ internal class StatusBarHooks(
     private val hookDeoptimized: (Executable) -> HookBuilder,
     private val logTag: String,
 ) {
+    // Main-thread only. Restore the last visibility requested by SystemUI, even if
+    // connectivity changed while the arrows were hidden.
+    private val mobileArrows = WeakHashMap<ImageView, Int>()
+    private var arrowId = View.NO_ID
+    private var hideArrows = false
+    private var applyingArrow: ImageView? = null
+
+    private fun registerMobileArrow(root: ViewGroup) {
+        val arrow = findViewByEntryName(root, "mobile_left_mobile_inout") as? ImageView ?: return
+        arrowId = arrow.id
+        if (mobileArrows.putIfAbsent(arrow, arrow.visibility) == null && hideArrows) {
+            applyArrowVisibility(arrow, View.GONE)
+        }
+    }
+
+    private fun applyArrowVisibility(arrow: ImageView, visibility: Int) {
+        if (arrow.visibility == visibility) return
+        applyingArrow = arrow
+        try {
+            arrow.visibility = visibility
+        } finally {
+            applyingArrow = null
+        }
+    }
+
     fun installStackedMobileSignalHooks(classLoader: ClassLoader, preferences: SharedPreferences) {
         if (!stackedMobileSignalHookInstalled) {
             module.hook(View::class.java.getMethod("setVisibility", Int::class.javaPrimitiveType))
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
                 .setId("hyperbackport:secondary-mobile-visibility")
                 .intercept { chain ->
-                    val view = chain.thisObject as? ViewGroup
-                    if (view != null && chain.getArg(0) != View.GONE && isStackedSecondaryMobileRoot(view)) {
+                    val view = chain.thisObject
+                    if (view is ImageView && view.id == arrowId && arrowId != View.NO_ID &&
+                        Looper.myLooper() == Looper.getMainLooper() && view !== applyingArrow &&
+                        mobileArrows.containsKey(view)
+                    ) {
+                        mobileArrows[view] = chain.getArg(0) as Int
+                        if (hideArrows) chain.proceedWith(view, arrayOf(View.GONE)) else chain.proceed()
+                    } else if (view is ViewGroup && chain.getArg(0) != View.GONE && isStackedSecondaryMobileRoot(view)) {
                         chain.proceedWith(view, arrayOf(View.GONE))
                     } else chain.proceed()
                 }
@@ -116,9 +147,18 @@ internal class StatusBarHooks(
         preferences: SharedPreferences,
     ) {
         stackedMobilePreferences = preferences
+        hideArrows = preferences.hideMobileActivity()
         val enabled = { preferences.getBoolean(KEY_STACKED_MOBILE_SIGNAL_ENABLED, false) }
         if (!stackedMobilePreferenceListenerRegistered) {
             val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == null || key == KEY_HIDE_MOBILE_ACTIVITY) {
+                    Handler(Looper.getMainLooper()).post {
+                        hideArrows = preferences.hideMobileActivity()
+                        mobileArrows.toMap().forEach { (arrow, requested) ->
+                            applyArrowVisibility(arrow, if (hideArrows) View.GONE else requested)
+                        }
+                    }
+                }
                 if (key == null || key == KEY_STACKED_MOBILE_SIGNAL_ENABLED) refreshStackedMobilePresentations(enabled)
             }
             preferences.registerOnSharedPreferenceChangeListener(preferenceListener)
@@ -201,6 +241,7 @@ internal class StatusBarHooks(
                 .intercept { chain ->
                     val result = chain.proceed()
                     (chain.getArg(0) as? ViewGroup)?.let { root ->
+                        registerMobileArrow(root)
                         if (presentationRequired()) {
                             registerStackedMobilePresentation(root, enabled)
                             synchronized(stackedMobileSignalLock) {
@@ -228,6 +269,7 @@ internal class StatusBarHooks(
                 .intercept { chain ->
                     val result = chain.proceed()
                     (result as? ViewGroup)?.let { root ->
+                        registerMobileArrow(root)
                         if (presentationRequired()) {
                             registerStackedMobilePresentation(root, enabled)
                             refreshStackedMobilePresentations(enabled)
@@ -429,6 +471,7 @@ internal class StatusBarHooks(
                 .intercept { chain ->
                     val result = chain.proceed()
                     (chain.thisObject as? ViewGroup)?.let { root ->
+                        registerMobileArrow(root)
                         if (presentationRequired()) {
                             registerStackedMobilePresentation(root, enabled)
                             refreshStackedMobilePresentations(enabled)
@@ -1013,7 +1056,9 @@ internal class StatusBarHooks(
         // Do not trade a known-good system glyph for an unmeasured replacement.  This is also
         // important while SystemUI is rebuilding its status-bar hierarchy after configuration
         // changes.
-        presentation.signal.visibility = if (visible && replacementReady) View.GONE else View.VISIBLE
+        // mobile_left_mobile_inout anchors its end, top and bottom to the original
+        // signal. GONE collapses that anchor and drops the arrows into the dual glyph.
+        presentation.signal.visibility = if (visible && replacementReady) View.INVISIBLE else View.VISIBLE
         requestStackedMobileParentLayout(presentation.root)
     }
 

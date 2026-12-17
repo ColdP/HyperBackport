@@ -32,6 +32,7 @@ internal data class BackportSettings(
     val recorder: Boolean = false,
     val glassSource: SidebarGlassSource = SidebarGlassSource.CUSTOM,
     val glass: SoftGlassSettings = SoftGlassSettings().resetParameters(),
+    val hideMobileActivity: Boolean = false,
 )
 
 private val SoftGlassParameter.storageKey get() =
@@ -43,6 +44,7 @@ internal fun readSettings(p: SharedPreferences, fallback: SharedPreferences = p)
     return BackportSettings(
         volume = flag(KEY_OS4100_MULTI_APP_VOLUME_OPT),
         hideEntry = flag(KEY_OS4100_HIDE_VOLUME_ENTRY, true),
+        hideMobileActivity = p.hideMobileActivity(fallback),
         stacked = flag(KEY_STACKED_MOBILE_SIGNAL_ENABLED),
         recorder = flag(KEY_OS4100_SCREEN_RECORDER_ISLAND),
         glassSource = SidebarGlassSource.read(p, fallback),
@@ -59,6 +61,7 @@ internal fun readSettings(p: SharedPreferences, fallback: SharedPreferences = p)
 private fun BackportSettings.writeTo(prefs: SharedPreferences) = prefs.edit().apply {
     putBoolean(KEY_OS4100_MULTI_APP_VOLUME_OPT, volume)
     putBoolean(KEY_OS4100_HIDE_VOLUME_ENTRY, hideEntry)
+    writeMobileActivity(hideMobileActivity)
     putBoolean(KEY_STACKED_MOBILE_SIGNAL_ENABLED, stacked)
     putBoolean(KEY_OS4100_SCREEN_RECORDER_ISLAND, recorder)
     putBoolean(KEY_SIDEBAR_TOOLBOX_GLASS, glass.enabled)
