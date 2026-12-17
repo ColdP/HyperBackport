@@ -1,13 +1,8 @@
 HyperBackport 4.0.100.1
 Copyright 2026 btm_m
 
-Derived from the HyperChanger OS 4.100 backports and settings UI.
-The appearance previews and selection controls are from Aura-Player.
-Original AGPL-3.0-or-later source notices are retained.
-HyperLightSoftGlassClient.java is the reference client supplied with HyperLight SFG API v1.
-The About screen uses the HyperCeiler blend technique. See HyperCeiler-MIT.txt.
-The UI includes MIUIX, Mochi Compose, Kyant Backdrop, Shapes, Jetpack Compose and AndroidX.
-Module integration uses libxposed API and Service 102.
-Third-party code retains its respective copyrights and license terms.
-The HyperBackport wordmark uses Google Sans Flex 36pt Bold (700). See GoogleSansFlex-OFL.txt.
-Preset QR codes use ZXing Core 3.5.3, Copyright ZXing authors (Apache-2.0).
+HyperBackport is derived from HyperChanger.
+https://github.com/ColdP/HyperChanger
+
+The modified source retains the original AGPL-3.0-or-later notices.
+See LICENSE and app/src/main/assets/licenses/ for license texts.
