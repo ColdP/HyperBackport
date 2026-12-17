@@ -1,6 +1,6 @@
 # HyperBackport v4.0.100.1
 
-**HyperBackport 4.0.100.1 正式版发布！**
+**HyperBackport 4.0.100.1 正式发布！**
 
 HyperBackport 是从 HyperChanger 中独立出来的 Xposed 模块，面向小米 HyperOS 4（Android 17），将 HyperOS 4.100 的部分功能带到较早的 HyperOS 4 版本。
 
