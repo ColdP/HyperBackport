@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name" translatable="false">HyperBackport</string>
+    <string name="xposed_description">Bring HyperOS 4.100 features to earlier HyperOS 4 builds</string>
+</resources>

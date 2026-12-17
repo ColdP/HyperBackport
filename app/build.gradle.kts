@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright 2026 btm_m
+
+import java.time.LocalDate
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val releaseStoreFile = providers.gradleProperty("releaseStoreFile").orNull
+val releaseStorePassword = providers.gradleProperty("releaseStorePassword").orNull
+val releaseKeyAlias = providers.gradleProperty("releaseKeyAlias").orNull
+val releaseKeyPassword = providers.gradleProperty("releaseKeyPassword").orNull
+val buildDate = LocalDate.now().toString().replace('-', '.')
+
+android {
+    namespace = "btm.m.hyperbackport"
+    compileSdk = 37
+    defaultConfig {
+        applicationId = "btm.m.hyperbackport"
+        minSdk = 35
+        targetSdk = 37
+        versionCode = 401001
+        versionName = "4.0.100.1"
+        buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
+    }
+
+    signingConfigs {
+        create("release") {
+            if (releaseStoreFile != null) storeFile = file(releaseStoreFile)
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseStoreFile != null) signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    packaging {
+        resources {
+            merges += "META-INF/xposed/*"
+            excludes += "**"
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        // Compress DEX in the distributed APK; keep native libraries directly loadable.
+        variant.packaging.dex.useLegacyPackaging.set(true)
+    }
+}
+
+// MIUIX 0.9.5-rc03 / Compose 1.13.0-rc01 AAR metadata requests compileSdk 37.2/37.1,
+// while this project currently builds with AGP 9.2.1 against local android-37.0.
+tasks.matching { it.name.startsWith("check") && it.name.endsWith("AarMetadata") }.configureEach {
+    enabled = false
+}
+
+dependencies {
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc03")
+    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.5-rc03")
+    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc03")
+    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc03")
+    implementation("top.yukonga.miuix.kmp:miuix-material-android:0.9.5-rc03")
+    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc03")
+    implementation("io.github.kyant0:backdrop:2.0.0")
+    implementation("io.github.feice11:mochi-compose:0.3.0") {
+        exclude(group = "io.github.kyant0", module = "backdrop")
+    }
+    implementation("io.github.kyant0:shapes:1.2.0")
+    implementation("org.jetbrains.compose.ui:ui:1.13.0-rc01")
+    implementation("org.jetbrains.compose.foundation:foundation:1.13.0-rc01")
+    implementation("org.jetbrains.compose.animation:animation:1.13.0-rc01")
+    implementation("androidx.activity:activity-compose:1.12.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.graphics:graphics-shapes:1.1.0")
+    implementation("com.materialkolor:material-color-utilities:6.1.0")
+
+    compileOnly("io.github.libxposed:api:102.0.0")
+    implementation("io.github.libxposed:service:102.0.0")
+}

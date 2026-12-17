@@ -1,0 +1,3 @@
+-keep class btm.m.hyperbackport.HyperSystemUiModule { *; }
+-keep class btm.m.hyperbackport.ScreenRecorderModule { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
